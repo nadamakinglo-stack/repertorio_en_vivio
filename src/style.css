@@ -24,3 +24,134 @@
  .scrollcontrol{flex-wrap:wrap}
  .scrollcontrol label{width:100%}
 }
+
+/* MODO ESCENARIO - PANTALLA DE LECTURA */
+
+.live {
+  max-width: none;
+  width: 100%;
+}
+
+.workspace {
+  min-height: calc(100dvh - 145px);
+}
+
+.stage {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100dvh - 145px);
+}
+
+.stagehead {
+  order: 1;
+}
+
+.lyrics {
+  order: 2;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 12px 14px;
+  font-size: clamp(20px, 2.2vw, 29px);
+  line-height: 1.45;
+  scrollbar-width: thin;
+  touch-action: pan-y;
+}
+
+.transposebar {
+  order: 3;
+}
+
+.controls {
+  order: 4;
+}
+
+.scrollcontrol {
+  order: 5;
+}
+
+/* CELULARES */
+
+@media (max-width: 720px) {
+  .live {
+    padding: 8px;
+    min-height: 100dvh;
+  }
+
+  .live header {
+    padding: 4px;
+  }
+
+  .sessionbar {
+    margin: 8px 0;
+    padding: 9px;
+  }
+
+  .workspace {
+    display: block;
+    min-height: 0;
+  }
+
+  .playlist {
+    display: none;
+  }
+
+  .stage {
+    height: calc(100dvh - 125px);
+    min-height: 0;
+    padding: 12px;
+    border-radius: 12px;
+  }
+
+  .stagehead {
+    padding-bottom: 8px;
+    gap: 5px;
+  }
+
+  .stagehead h1 {
+    font-size: 22px;
+    margin: 4px 0;
+  }
+
+  .lyrics {
+    padding: 8px 3px;
+    font-size: clamp(19px, 5vw, 25px);
+    line-height: 1.35;
+  }
+
+  .lyric-line {
+    row-gap: 5px;
+    margin-bottom: 10px !important;
+  }
+
+  .chord {
+    font-size: .78em;
+    margin-bottom: 1px;
+  }
+
+  .transposebar {
+    margin: 5px 0;
+    padding: 7px;
+    gap: 7px;
+  }
+
+  .transpose-button {
+    width: 44px;
+    height: 42px;
+  }
+
+  .controls {
+    padding-top: 8px;
+    gap: 7px;
+  }
+
+  .controls button {
+    min-height: 44px;
+    flex: 1;
+  }
+
+  .scrollcontrol {
+    margin-top: 5px;
+  }
+}
