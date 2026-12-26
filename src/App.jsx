@@ -101,11 +101,65 @@ const joinSession=async()=>{
    if(error||!data){alert('No encontramos esa sesión. Revisá el código.');return;}
    setSessionId(data.id);setSessionCode(data.code);setRole('musician');setMode('live');setStatus('Conectado a la sesión');
  };
- const saveSong=async()=>{
-   const next=[...songs]; const item={id:current?.id||crypto.randomUUID(),title:songTitle||'Nueva canción',key:songKey,lyrics,position:active};
-   next[active]=item;setSongs(next);setEditing(false);setTranspose(0);
-   await broadcast({type:'content',songs:next,lyrics,title:item.title,key:item.key});
- };
+ const saveSong = async () => {
+  if (!supabase || !sessionId) {
+    alert('Primero tenés que crear o ingresar a una sesión.');
+    return;
+  }
+
+  const isSavedSong =
+    current?.id && !String(current.id).startsWith('demo-');
+
+  const songData = {
+    title: songTitle || 'Nueva canción',
+    key: songKey,
+    lyrics,
+    position: active
+  };
+
+  let result;
+
+  if (isSavedSong) {
+    result = await supabase
+      .from('songs')
+      .update(songData)
+      .eq('id', current.id)
+      .eq('session_id', sessionId)
+      .select()
+      .single();
+  } else {
+    result = await supabase
+      .from('songs')
+      .insert({
+        ...songData,
+        session_id: sessionId
+      })
+      .select()
+      .single();
+  }
+
+  if (result.error) {
+    alert('No se pudo guardar: ' + result.error.message);
+    return;
+  }
+
+  const next = [...songs];
+  next[active] = result.data;
+
+  setSongs(next);
+  setEditing(false);
+  setTranspose(0);
+
+  await broadcast({
+    type: 'content',
+    songs: next,
+    lyrics,
+    title: result.data.title,
+    key: result.data.key
+  });
+
+  alert('¡Canción guardada correctamente!');
+};
  const addSong=()=>{
    const item={id:crypto.randomUUID(),title:'Nueva canción',key:'C',lyrics:'[C] Escribí aquí la letra\n[G] Y agregá los acordes entre corchetes',position:songs.length};
    setSongs([...songs,item]);setActive(songs.length);setSongTitle(item.title);setSongKey(item.key);setLyrics(item.lyrics);setTranspose(0);setEditing(true);
