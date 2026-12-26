@@ -95,12 +95,55 @@ export default function App(){
    if(supabase){const {data,error}=await supabase.from('sessions').insert({code:c,host_name:name}).select().single();if(error){setStatus('No se pudo crear: '+error.message);return;}setSessionId(data.id);}
  };
  
-const joinSession=async()=>{
-   if(!supabase){setSessionCode(joinCode.toUpperCase());setRole('musician');setMode('live');setStatus('Demostración: para conectar otros celulares configurá Supabase');return;}
-   const {data,error}=await supabase.from('sessions').select('*').eq('code',joinCode.toUpperCase()).eq('active',true).single();
-   if(error||!data){alert('No encontramos esa sesión. Revisá el código.');return;}
-   setSessionId(data.id);setSessionCode(data.code);setRole('musician');setMode('live');setStatus('Conectado a la sesión');
- };
+const joinSession = async () => {
+  if (!supabase) {
+    alert('Supabase no está conectado');
+    return;
+  }
+
+  const { data: session, error: sessionError } = await supabase
+    .from('sessions')
+    .select('*')
+    .eq('code', joinCode.toUpperCase())
+    .eq('active', true)
+    .single();
+
+  if (sessionError || !session) {
+    alert('No encontramos esa sesión. Revisá el código.');
+    return;
+  }
+
+  const { data: savedSongs, error: songsError } = await supabase
+    .from('songs')
+    .select('*')
+    .eq('session_id', session.id)
+    .order('position', { ascending: true });
+
+  if (songsError) {
+    alert('Error al cargar canciones: ' + songsError.message);
+    return;
+  }
+
+  const loadedSongs = savedSongs || [];
+
+  setSongs(loadedSongs);
+  setActive(0);
+  setSessionId(session.id);
+  setSessionCode(session.code);
+  setRole('musician');
+  setMode('live');
+  setStatus('Conectado a la sesión');
+
+  if (loadedSongs.length > 0) {
+    setLyrics(loadedSongs[0].lyrics);
+    setSongTitle(loadedSongs[0].title);
+    setSongKey(loadedSongs[0].key);
+  } else {
+    setLyrics('');
+    setSongTitle('');
+    setSongKey('C');
+  }
+};
  const saveSong = async () => {
   if (!supabase || !sessionId) {
     alert('Primero tenés que crear o ingresar a una sesión.');
